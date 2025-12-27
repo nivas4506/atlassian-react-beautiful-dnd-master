@@ -1,12 +1,10 @@
 // @flow
 import stylelint from 'stylelint';
-import getStyles, {
-  type Styles,
-} from '../../../../src/view/use-style-marshal/get-styles';
+import getStyles from '../../../../src/view/use-style-marshal/get-styles';
 
-const styles: Styles = getStyles('hey');
+const styles = getStyles('hey');
 
-Object.keys(styles).forEach((key: string) => {
+Object.keys(styles).forEach((key) => {
   it(`should generate valid ${key} styles`, () =>
     stylelint
       .lint({

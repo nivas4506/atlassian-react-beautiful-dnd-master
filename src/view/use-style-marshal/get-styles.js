@@ -1,34 +1,14 @@
-// @flow
-import type { ContextId } from '../../types';
+
 import { transitions } from '../../animation';
 import * as attributes from '../data-attributes';
 
-export type Styles = {|
-  always: string,
-  dragging: string,
-  resting: string,
-  dropAnimating: string,
-  userCancel: string,
-|};
-
-type Rule = {|
-  selector: string,
-  styles: {|
-    always?: string,
-    resting?: string,
-    dragging?: string,
-    dropAnimating?: string,
-    userCancel?: string,
-  |},
-|};
-
-const makeGetSelector = (context: string) => (attribute: string) =>
+const makeGetSelector = (context) => (attribute) =>
   `[${attribute}="${context}"]`;
 
-const getStyles = (rules: Rule[], property: string): string =>
+const getStyles = (rules, property) =>
   rules
-    .map((rule: Rule): string => {
-      const value: ?string = rule.styles[property];
+    .map((rule) => {
+      const value = rule.styles[property];
       if (!value) {
         return '';
       }
@@ -37,9 +17,9 @@ const getStyles = (rules: Rule[], property: string): string =>
     })
     .join(' ');
 
-const noPointerEvents: string = 'pointer-events: none;';
+const noPointerEvents = 'pointer-events: none;';
 
-export default (contextId: ContextId): Styles => {
+export default (contextId) => {
   const getSelector = makeGetSelector(contextId);
 
   // ## Drag handle styles
@@ -71,7 +51,7 @@ export default (contextId: ContextId): Styles => {
   // 3.* function: it blocks other draggables from starting. This is not relied on though as there
   // is a function on the context (canLift) which is a more robust way of controlling this
 
-  const dragHandle: Rule = (() => {
+  const dragHandle = (() => {
     const grabCursor = `
       cursor: -webkit-grab;
       cursor: grab;
@@ -100,13 +80,14 @@ export default (contextId: ContextId): Styles => {
   // This controls the animation of draggables that are moving out of the way
   // The main draggable is controlled by react-motion.
 
-  const draggable: Rule = (() => {
-    const transition: string = `
+  const draggable = (() => {
+    const transition = `
       transition: ${transitions.outOfTheWay};
     `;
     return {
       selector: getSelector(attributes.draggable.contextId),
       styles: {
+        resting: transition,
         dragging: transition,
         dropAnimating: transition,
         userCancel: transition,
@@ -122,7 +103,7 @@ export default (contextId: ContextId): Styles => {
   // This does not work well with reordering DOM nodes.
   // When we drop a Draggable it already has the correct scroll applied.
 
-  const droppable: Rule = {
+  const droppable = {
     selector: getSelector(attributes.droppable.contextId),
     styles: {
       always: `overflow-anchor: none;`,
@@ -143,7 +124,7 @@ export default (contextId: ContextId): Styles => {
   // We are in control and aware of all of the window scrolls that occur
   // we do not want the browser to have behaviors we do not expect
 
-  const body: Rule = {
+  const body = {
     selector: 'body',
     styles: {
       dragging: `
@@ -158,7 +139,7 @@ export default (contextId: ContextId): Styles => {
     },
   };
 
-  const rules: Rule[] = [draggable, dragHandle, droppable, body];
+  const rules = [draggable, dragHandle, droppable, body];
 
   return {
     always: getStyles(rules, 'always'),
